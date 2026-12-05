@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -15,4 +15,4 @@ permissions:
 
 jobs:
   linux:
-    uses: SatoshiAndKin/chandelier-or-not/.github/workflows/test-reviewed-linux.yml@e2b3b25e048da752554c751d286f75785e56951e
+    uses: ./.github/workflows/test-reviewed-linux.yml
