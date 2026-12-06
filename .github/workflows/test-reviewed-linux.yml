@@ -56,7 +56,7 @@ jobs:
     if: github.repository == 'SatoshiAndKin/chandelier-or-not'
     runs-on:
       group: ski-ci-public-tests
-      labels: ski-kvm-public-tests-large
+      labels: ski-kvm-public-shell-build
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: '1'
