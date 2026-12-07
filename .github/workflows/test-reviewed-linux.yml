@@ -11,8 +11,8 @@ jobs:
     name: Foundry project
     if: github.repository == 'SatoshiAndKin/chandelier-or-not'
     runs-on:
-      group: ski-ci-public-linux
-      labels: ski-kvm-public-pr
+      group: ski-ci-public-tests
+      labels: ski-kvm-public-tests
     timeout-minutes: 30
     env:
       FOUNDRY_PROFILE: default
@@ -22,7 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           submodules: recursive
+      - name: Verify the exact event revision
+        run: test "$(git -c safe.directory="$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Install official checksummed Foundry v1.10.0
         shell: bash
         run: |
@@ -30,7 +34,7 @@ jobs:
           setup_dir=$(mktemp -d "$RUNNER_TEMP/chandelier-foundry.XXXXXX")
           archive="$setup_dir/foundry.tar.gz"
           curl --proto '=https' --proto-redir '=https' --max-redirs 3 --fail --location --silent --show-error \
-            --connect-timeout 10 --max-time 180 --max-filesize 160000000 --output "$archive" \
+            --connect-timeout 10 --max-time 180 --retry 2 --retry-all-errors --retry-delay 2 --max-filesize 160000000 --output "$archive" \
             https://github.com/foundry-rs/foundry/releases/download/v1.10.0/foundry_v1.10.0_linux_amd64.tar.gz
           printf '%s  %s\n' '90729233bd9a683b872783ae2e3217fb56876fa2a3c37185f13e39dca8525041' "$archive" |
             sha256sum --check --status
@@ -51,8 +55,8 @@ jobs:
     name: Frontend lint, types and build
     if: github.repository == 'SatoshiAndKin/chandelier-or-not'
     runs-on:
-      group: ski-ci-public-linux
-      labels: ski-kvm-public-build
+      group: ski-ci-public-tests
+      labels: ski-kvm-public-shell-build
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: '1'
@@ -62,6 +66,11 @@ jobs:
         working-directory: frames-v2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the exact event revision
+        run: test "$(git -c safe.directory="$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: frames-v2/.nvmrc
