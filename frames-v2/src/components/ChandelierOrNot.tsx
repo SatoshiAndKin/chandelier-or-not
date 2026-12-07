@@ -29,7 +29,6 @@ import { BaseError, UserRejectedRequestError } from "viem";
 export default function ChandelierOrNot({
   title = "Chandelier or Not?",
 }: { title?: string }) {
-  const [isSDKLoaded, setIsSDKLoaded] = useState(false);
   const [frameContext, setFrameContext] = useState<FrameContext>();
   const [isContextOpen, setIsContextOpen] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -68,15 +67,18 @@ export default function ChandelierOrNot({
   }, [debugMode]);
 
   useEffect(() => {
-    const load = async () => {
-      setFrameContext(await sdk.context);
+    let active = true;
+    async function load() {
+      const context = await sdk.context;
+      if (!active) return;
+      setFrameContext(context);
       sdk.actions.ready();
-    };
-    if (sdk && !isSDKLoaded) {
-      setIsSDKLoaded(true);
-      load();
     }
-  }, [isSDKLoaded]);
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const goToPreviousPost = () => {
     if (currentPostId > 0) {
@@ -178,10 +180,6 @@ export default function ChandelierOrNot({
     setHasVoted(true);
   }, [sendTransaction]);
   
-  if (!isSDKLoaded) {
-    return <div>Loading...</div>;
-  }
-
   const chandelierOrNotAddress: Address = "0x001";
 
   // TODO: handle large and small screens
